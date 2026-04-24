@@ -19,38 +19,6 @@ if len(sys.argv) < 2:
     sys.exit(1)
 
 
-def put_segment(name, size, mem_size):
-    if name in segments_table:
-        return "error: name already taken"
-
-    # Step 2: L = {0} ∪ {end addresses of existing segments}
-    L = [0] + [s["base"] + s["size"] for s in segments_table.values()]
-
-    # Step 3: try each candidate
-    for a in L:
-        # Candidate range is [a, a + size - 1]; reject if it overflows memory
-        if a + size > mem_size:
-            continue
-
-        # Does [a, a+size-1] intersect any existing segment?
-        conflict = False
-        for s in segments_table.values():
-            seg_start = s["base"]
-            seg_end = s["base"] + s["size"] - 1  # inclusive
-            # Two intervals [a, a+size-1] and [seg_start, seg_end] overlap iff
-            # a <= seg_end AND seg_start <= a+size-1
-            if a <= seg_end and seg_start <= a + size - 1:
-                conflict = True
-                break
-
-        if not conflict:
-            segments_table[name] = {"base": a, "size": size}
-            return "ok"
-
-    # Step 4: no candidate worked
-    return f"error: not enough memory to create segment {name} of size {size}"
-
-
 # Taille de la mémoire
 mem_size = int(sys.argv[1])
 
