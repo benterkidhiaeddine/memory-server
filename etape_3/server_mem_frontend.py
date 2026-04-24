@@ -13,6 +13,14 @@ MAXBYTES = 4096
 ALLOWED_VERBS = ["POST", "GET", "PUT", "DELETE"]
 
 
+def write_out(msg):
+    os.write(1, msg.encode("utf-8") + b"\n")
+
+
+def write_err(msg):
+    os.write(2, msg.encode("utf-8") + b"\n")
+
+
 # Arguments de programme
 if len(sys.argv) < 2:
     print(f"Usage: python {sys.argv[0]} memsize")
@@ -37,10 +45,11 @@ while True:
     try:
         verb = args[0]
     except IndexError:
-        os.write(1, b"Usage: GET numeric_idx or POST numeric_idx numeric_value\n")
+        write_err("Usage: GET|POST|PUT|DELETE ...")
+        continue
 
     if verb not in ALLOWED_VERBS:
-        os.write(1, b"Usage: GET numeric_idx or POST numeric_idx numeric_value\n")
+        write_err("Usage: GET|POST|PUT|DELETE ...")
         continue
 
     if verb == "GET":  # Vérifie l'utilisation correcte de GET
@@ -49,31 +58,27 @@ while True:
             idx = int(args[2])
 
         except (IndexError, ValueError):
-            os.write(1, b"Usage: GET segment numeric_idx\n")
+            write_err("Usage: GET segment numeric_idx")
             continue
 
         # Vérifie que le segment existe
         if segment not in segments_table.keys():
-            os.write(2, b"error: no such segment\n")
+            write_err("error: no such segment")
             continue
 
         # Vérifie que l'index ne dépasse pas le size du segment
         segment_size = segments_table[segment]["size"]
         if idx >= segment_size or idx < 0:
-            os.write(
-                1,
-                b"error: index "
-                + str(idx).encode("utf-8")
-                + b" out of bounds\n"
-                + segment.encode("utf-8")
-                + b" size is "
-                + segment_size.encode("utf-8"),
+            write_err(
+                f"error: index {idx} out of bonds {segment} size is {segment_size}"
             )
             continue
 
         # Faire la traduction de l'adresse virtuelle à l'adresse absolue
         absolute_adress = segments_table[segment]["base"] + idx
-        os.write(1, b"GET " + str(absolute_adress).encode("utf-8") + b"\n")
+
+        write_out(f"GET {absolute_adress}")
+
     # POST seg1 40 97
     elif verb == "POST":
         # Vérifie l'utilisation correcte de POST
@@ -82,60 +87,42 @@ while True:
             idx = int(args[2])
             value = int(args[3])
         except (IndexError, ValueError):
-            os.write(1, b"Usage: POST segment numeric_idx numeric_value\n")
+            write_err("Usage: POST segment numeric_idx numeric_value")
             continue
 
         # Vérifie que le segment existe
         if segment not in segments_table.keys():
-            os.write(2, b"error: no such segment\n")
+            write_err("error: no such segment")
             continue
 
         segment_size = segments_table[segment]["size"]
         # Vérifie que l'index ne dépasse pas les limites du segment
         if idx >= segment_size or idx < 0:
-            os.write(
-                1,
-                b"error: index "
-                + str(idx).encode("utf-8")
-                + b" out of bounds, "
-                + segment.encode("utf-8")
-                + b" size is "
-                + str(segment_size).encode("utf-8")
-                + b"\n",
+            write_err(
+                f"error: index {idx} out of bound {segment} size is {segment_size}"
             )
             continue
 
         # Vérifier que le deuxième argument est un octet
         if value > 255 or value < 0:
-            os.write(
-                1,
-                b"error: POST instruction requires a byte as a second argument "
-                + str(value).encode("utf-8")
-                + b" out of byte range (0-255)\n",
-            )
+            write_err(f"error: value {value} out of btye range (0-255) ")
             continue
 
         # Faire la traduction de l'adresse virtuelle à l'adresse absolue
         absolute_adress = segments_table[segment]["base"] + idx
-        os.write(
-            1,
-            b"POST "
-            + str(absolute_adress).encode("utf-8")
-            + b" "
-            + str(value).encode("utf-8")
-            + b"\n",
-        )
+
+        write_out(f"POST {absolute_adress} {value}")
 
     elif verb == "PUT":
         try:
             segment_name = args[1]
             size = int(args[2])
         except (IndexError, ValueError):
-            os.write(1, b"Usage: PUT segment_name segment_size\n")
+            write_err("Usage: PUT segment_name segment_size")
             continue
         # Check if the segment name is taken already
         if segment_name in segments_table.keys():
-            os.write(2, b"error: name already taken\n")
+            write_err("error: segment name already taken")
             continue
 
         #  On vérifie si c'est le nouveau segment a sa place dans la mémoire avec une approche fit first
@@ -166,37 +153,31 @@ while True:
             #   If we finish the loop and we don't find a match and the segment_list is not empty
             if not intersection:
                 segments_table[segment_name] = {"base": adress, "size": size}
-                os.write(1, b"ok\n")
+                write_out("ok")
                 found = True
                 break
 
         # Si on vérifie tous les places et il y a pas de place on renvoie une erreur
         if not found:
-            os.write(
-                2,
-                b"error: "
-                + b"not enough memory to create segment "
-                + segment_name.encode("utf-8")
-                + b" of size "
-                + str(size).encode("utf-8")
-                + b"\n",
+            write_err(
+                f"error: not enough memory to create segment {segment_name} of size {size}"
             )
 
     elif verb == "DELETE":
         try:
             segment_name = args[1]
         except IndexError:
-            os.write(2, b"Usage: DELETE segment_name\n")
+            write_out("Usage: DELETE segment_name")
+            continue
 
         # Vérifie que le segment existe
         if segment_name not in segments_table.keys():
-            os.write(2, b"error: no such segment\n")
+            write_err("error: no such segment")
             continue
 
         # delete the segment
         del segments_table[segment_name]
-        os.write(1, b"ok\n")
+        write_out("ok")
 
-    print(segments_table)
-
-os.write(1, b"bye\n")
+    debug(segments_table)
+write_out("bye\n")
