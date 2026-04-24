@@ -1,0 +1,8 @@
+PUT toto 512
+PUT titi 512
+PUT seg0 300
+DELETE toto
+GET seg0 10
+PUT seg1 30
+POST seg1 40 97
+POST seg1 20 97
