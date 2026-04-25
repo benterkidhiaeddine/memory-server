@@ -1,4 +1,5 @@
 import os
+import socket
 import sys
 
 MAXBYTES = 4096
@@ -60,8 +61,7 @@ frontend_to_backend_r_fd, frontend_to_backend_w_fd = (
 )  # Pipe from frontend (child process) to backend (another child process)
 
 
-frontend_response_r_fd, frontend_response_w_fd = os.pipe()
-backend_response_r_fd, backend_response_w_fd = os.pipe()
+response_r_fd, response_w_fd = os.pipe()
 
 # Create child process number 1 : for frontend
 try:
@@ -75,9 +75,7 @@ if pid_frontend == 0:  # We are inside the  frontend child process
     os.close(server_to_frontend_w_fd)
     os.close(frontend_to_backend_r_fd)
     os.close(log_w_fd)
-    os.close(frontend_response_r_fd)
-    os.close(backend_response_w_fd)
-    os.close(backend_response_r_fd)
+    os.close(response_r_fd)
 
     # Redirect stdin of this child to be read from server_to_frontend_r_fd
     os.dup2(server_to_frontend_r_fd, 0)
@@ -85,7 +83,7 @@ if pid_frontend == 0:  # We are inside the  frontend child process
     os.dup2(frontend_to_backend_w_fd, 1)
 
     # Redirect stderror to write into the response pipe
-    os.dup2(frontend_response_w_fd, 2)
+    os.dup2(response_w_fd, 2)
 
     args = ["python3", "server_mem_frontend.py", str(memsize)]
 
@@ -111,13 +109,11 @@ if pid_backend == 0:  # We are inside the backend child process
     os.close(server_to_frontend_r_fd)
     os.close(server_to_frontend_w_fd)
     os.close(frontend_to_backend_w_fd)
-    os.close(frontend_response_r_fd)
-    os.close(frontend_response_w_fd)
-    os.close(backend_response_r_fd)
+    os.close(response_r_fd)
 
     # Redirect stdin of this child to be read from frontend_to_backend_r_fd
     os.dup2(frontend_to_backend_r_fd, 0)
-    os.dup2(backend_response_w_fd, 1)
+    os.dup2(response_w_fd, 1)
     os.dup2(log_w_fd, 2)
 
     args = ["python3", "server_mem_backend.py", str(memsize)]
@@ -141,13 +137,10 @@ os.close(log_w_fd)
 os.close(frontend_to_backend_r_fd)
 os.close(server_to_frontend_r_fd)
 os.close(frontend_to_backend_w_fd)
-os.close(backend_response_w_fd)
-os.close(frontend_response_w_fd)
+os.close(response_w_fd)
 
 
 # SERVER part
-import select
-import socket
 
 HOST = "127.0.0.1"  # or 'localhost' or '' - Standard loopback interface address
 PORT = int(port)  # Port to listen on (non-privileged ports are > 1023)
@@ -180,11 +173,7 @@ with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as serversocket:
             os.write(server_to_frontend_w_fd, line.encode("utf-8"))
 
             # Get the response either from the frontend or the backend and send it to the client :
-            ready, _, _ = select.select(
-                [frontend_response_r_fd, backend_response_r_fd], [], []
-            )
-            fd = ready[0]
-            response = os.read(fd, MAXBYTES)
+            response = os.read(response_r_fd, MAXBYTES)
             clientsocket.sendall(response)
 
 try:
