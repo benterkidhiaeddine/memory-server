@@ -178,7 +178,8 @@ while True:
 
     debug(segments_table)
 
-
+# Ca c'est entrain de fermer les tubes de communication entre server to frontend = 0
+# et frontend to backend = 1
 try:
     os.close(0)
     os.close(1)
