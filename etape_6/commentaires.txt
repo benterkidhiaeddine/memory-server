@@ -25,3 +25,13 @@ qui intersecte pas avec les segments qui existe dèja
 
 - Oui j'ai vérifié expirémentalment en lancant deux instances de clients en parllèles pour une durée d'une minute
 le résultat : pas de corruption
+
+
+3. En lançant deux clients en parallèle dans des segments de même nom, risque-t-on d’observer une corruption mémoire?
+
+- Cette fois oui on aura un corruption mémoire parceque le client 1 va accéder au segmenet de la mémoire et va attribuer une valeur et va enregistré une image de cette 
+modification dans ca mémoire , après ca le client 2 va accéder au meme segment et peut modfier le meme endroit dans la mémoire avec une autre valeur
+après ca le client va reprendre le meme endroit dans le segment lorsque il va essayer d'accéder à cet index il va trouver une discordance entre ce qu'il dans ca 
+mémoire local et la mémoire du serveur et une erreur va etre lancé
+
+- J'ai vérifié expirémentalment et ca correspond à ma réponse théorique
