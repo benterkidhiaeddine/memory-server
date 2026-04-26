@@ -17,3 +17,11 @@ et d'éxecuter une logique personalié , dans ce cas de figure on est entrain de
 dans notre cas on est entrain de faire une requete POST i value à chaque tentative d'assignation mem[i] = value
 - La méthode __len__ : permet de retourner une valeur lorsque on utilise la méthode len sur notre objet RemoteMemory , dans ce cas ca renvoie le size de la mémoire
 - La méthode free : permet d'envoyer un requete DELETE segment à notre serveur pour libérer cette allocation 
+
+
+2. En lançant deux clients en parallèle dans des segments de noms différents, risque-t-on d’observer une corruption mémoire?
+Non parceque on est assuré que les deux segments sont complètments isolées l'un de l'autre du fait qu on a utilisé un algorithme fit first qui prend une partie de la mémoire
+qui intersecte pas avec les segments qui existe dèja
+
+- Oui j'ai vérifié expirémentalment en lancant deux instances de clients en parllèles pour une durée d'une minute
+le résultat : pas de corruption
