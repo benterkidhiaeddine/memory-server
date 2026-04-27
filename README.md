@@ -17,7 +17,7 @@
 
 
 - étape3 : Je l'ai parfaitement réussi 
-    - J'ai réussi à implémenter l'algorithme de vérification des segments pour les insérer selon une approche fit first
+    - J'ai réussi à implémenter l'algorithme de vérification des segments pour les insérer selon une approche first-fit
     - tous les autres commandes marchent correctement
 
 - étape4 : Je l'ai parfaitement réussi

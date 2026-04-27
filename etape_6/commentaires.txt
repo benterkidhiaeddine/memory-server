@@ -7,11 +7,11 @@ pour faire une requete à notre serveur de mémoire
 C'est le contexte Manager en python qui est souvent utilisé lorsque notre object intéragit avec des ressources qui doivent etre empruntés du système et après fermés 
 tel que les fichiers , les sockets , les ports ,etc.
 - La méthode __exit__ : c'est la méthode qui est appelé lorsque on sort du contexte , pour faire un travail de ménage tel que fermer les descripteurs de fichiers ,
-dans ce case ca renvoie une requete delete pour le segment accosié à notre object mémoire
+dans ce case ca renvoie une requete delete pour le segment accocié à notre object mémoire
 - La méthode request : Crée un socket client , et envoie une requete au serveur selon la configuration de l'objet initialisé , recoit la réponse et l'affiche 
 sur la sortie standard
 - La methode debug: permet d'afficher des messages du debug du client ou du serveur si le mode with_debug est activé
-- La  méthode __getitem__ : est l'un des methodes magiques du python qui permet d'utiliser la syntaxe d'indexation à n'importe quel objet ou c'est declaré 
+- La  méthode __getitem__ : est l'un des methodes magiques du python qui permet d'utiliser la syntaxe d'indexation sur l'objet initialisé
 et d'éxecuter une logique personalié , dans ce cas de figure on est entrain de faire une requete GET i à chaque accès mem[i]
 - La méthode __setitem__ : c'est la meme que __getitem__ mais dans le case ou on va assigner une valeur lorsque on accède un objet avec le syntax d'indexation
 dans notre cas on est entrain de faire une requete POST i value à chaque tentative d'assignation mem[i] = value
